@@ -115,6 +115,46 @@ export function createApp() {
   app.use(cors());
   app.use(express.json());
 
+  app.get("/", (_req, res) => {
+    res.json({
+      message:
+        "Welcome to the Food API. Search USDA FoodData Central for a food's description, brand, serving size, calories, and macros.",
+      endpoints: [
+        {
+          method: "GET",
+          path: "/",
+          description: "Welcome message, available endpoints, and the USDA data disclaimer.",
+        },
+        {
+          method: "GET",
+          path: "/health",
+          description: "Returns the API status and uptime in seconds.",
+        },
+        {
+          method: "GET",
+          path: "/foods",
+          description: "Searches USDA FoodData Central for foods matching a name.",
+          parameters: [
+            {
+              name: "type",
+              required: true,
+              description:
+                "Food name. One value, 2 to 100 characters. Letters, numbers, spaces, and & ' . , ( ) / % - are allowed.",
+            },
+            {
+              name: "limit",
+              required: false,
+              description: "How many results to return. A whole number from 1 to 50. Defaults to 10.",
+            },
+          ],
+          example: "/foods?type=apple&limit=5",
+        },
+      ],
+      disclaimer:
+        "Food data comes from USDA FoodData Central. The data are in the public domain under CC0 1.0. Please list FoodData Central as the source. Suggested citation: U.S. Department of Agriculture, Agricultural Research Service. FoodData Central, 2019. fdc.nal.usda.gov.",
+    });
+  });
+
   app.get("/health", (_req, res) => {
     res.json({
       status: "ok",
@@ -146,7 +186,7 @@ export function createApp() {
   });
 
   app.use((_req, res) => {
-    res.status(404).json(errorBody("NOT_FOUND", "That route does not exist. Use /foods or /health."));
+    res.status(404).json(errorBody("NOT_FOUND", "That route does not exist. Use /, /foods, or /health."));
   });
 
   const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
